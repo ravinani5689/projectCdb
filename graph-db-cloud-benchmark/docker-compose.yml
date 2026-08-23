@@ -1,0 +1,75 @@
+version: '3.8'
+
+# ==============================================================================
+# Fair Resource-Constrained Graph Database Testbed
+# Every container is strictly allocated 0.5 vCPU and 256MB-512MB RAM
+# matching the CognoDB Free Tier (0.5 vCPU, 256 MB RAM)
+# ==============================================================================
+
+services:
+  neo4j:
+    image: neo4j:5.15-community
+    container_name: benchmark-neo4j
+    ports:
+      - "7687:7687"
+      - "7474:7474"
+    environment:
+      - NEO4J_AUTH=neo4j/benchmark_password_123
+      - NEO4J_dbms_memory_heap_initial__size=128m
+      - NEO4J_dbms_memory_heap_max__size=200m
+      - NEO4J_dbms_memory_pagecache_size=40m
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 384M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+  memgraph:
+    image: memgraph/memgraph:2.14
+    container_name: benchmark-memgraph
+    ports:
+      - "7688:7687"
+    command: ["--memory-limit=256"]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+
+  falkordb:
+    image: falkordb/falkordb:latest
+    container_name: benchmark-falkordb
+    ports:
+      - "6379:6379"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+
+  arcadedb:
+    image: arcadedata/arcadedb:latest
+    container_name: benchmark-arcadedb
+    ports:
+      - "2480:2480"
+      - "2424:2424"
+    environment:
+      - ARCADEDB_SERVER_ROOT_PASSWORD=playwithdata
+      - JAVA_OPTS=-Xms128m -Xmx200m
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
